@@ -12,7 +12,7 @@ const pool = new Pool({
 
 // Limpieza antes de tests
 beforeAll(async () => {
-  console.log('🧹 Limpiando base de datos...');
+  console.log('Limpiando base de datos...');
   
   const client = await pool.connect();
   try {
@@ -46,18 +46,16 @@ afterAll(async () => {
   await pool.end();
 });
 
-// ============================================
-// 1. PRUEBAS DE CONEXIÓN (Muy fácil)
-// ============================================
-describe('1. Conexión a Base de Datos', () => {
+//pruebas de conexion db
+describe('conexion a db', () => {
   
-  test('Debe conectar a PostgreSQL', async () => {
+  test('debd conectar con postgresql', async () => {
     const result = await pool.query('SELECT NOW()');
     expect(result.rows).toBeDefined();
     expect(result.rows.length).toBe(1);
   });
   
-  test('Debe tener las extensiones instaladas', async () => {
+  test('extensiones instaladas', async () => {
     const result = await pool.query(`
       SELECT extname FROM pg_extension 
       WHERE extname IN ('uuid-ossp', 'pgcrypto', 'unaccent')
@@ -65,7 +63,7 @@ describe('1. Conexión a Base de Datos', () => {
     expect(result.rows.length).toBe(3);
   });
   
-  test('Debe tener todas las tablas creadas', async () => {
+  test('todas las tablas creadas', async () => {
     const result = await pool.query(`
       SELECT COUNT(*) as total FROM information_schema.tables 
       WHERE table_schema = 'public' 
@@ -76,9 +74,9 @@ describe('1. Conexión a Base de Datos', () => {
   
 });
 
-// ============================================
-// 2. PRUEBAS DE CONSTRAINTS (Fácil)
-// ============================================
+
+//pruebas de constraints
+
 describe('2. Validaciones de Constraints', () => {
   
   test('Debe rechazar email no institucional', async () => {
