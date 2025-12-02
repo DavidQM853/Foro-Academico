@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "name": "foro_backend",
   "version": "1.0.0",
@@ -23,3 +24,42 @@
     "nodemon": "^3.1.10"
   }
 }
+=======
+{
+  "name": "foro_backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "test": "jest --verbose",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:db": "jest tests/database.test.js --verbose"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 10000,
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ],
+    "setupFiles": [
+      "dotenv/config"
+    ]
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "express-list-endpoints": "^7.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "dotenv": "^17.2.3",
+    "jest": "^30.2.0",
+    "nodemon": "^3.1.10"
+  }
+}
+>>>>>>> 6d814d70183d1267fbd6d3db424b10de567ab12b
