@@ -1,37 +1,294 @@
 {
-  "name": "foro_backend",
+  "name": "foro_academico_backend",
   "version": "1.0.0",
+  "description": "Backend para sistema de foro académico universitario con PostgreSQL",
   "main": "server.js",
+  "type": "commonjs",
   "scripts": {
-    "test": "jest --verbose",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "test:db": "jest tests/database.test.js --verbose"
+    "start": "NODE_ENV=production node server.js",
+    "dev": "NODE_ENV=development nodemon server.js",
+    "dev:watch": "NODE_ENV=development nodemon --watch '**/*.js' --exec 'node server.js'",
+    "test": "jest --verbose --detectOpenHandles --forceExit --runInBand",
+    "test:watch": "jest --watch --verbose",
+    "test:coverage": "jest --coverage --coverageReporters=text-lcov --coverageDirectory=coverage",
+    "test:coverage:html": "jest --coverage --coverageReporters=html",
+    "test:unit": "jest tests/unit/ --verbose --runInBand",
+    "test:unit:watch": "jest tests/unit/ --watch --verbose",
+    "test:integration": "jest tests/integration/ --verbose --detectOpenHandles --forceExit --runInBand",
+    "test:integration:watch": "jest tests/integration/ --watch --verbose",
+    "test:integration:db": "jest tests/integration/database/ --verbose --detectOpenHandles --forceExit --runInBand",
+    "test:integration:api": "jest tests/integration/api/ --verbose --detectOpenHandles --forceExit --runInBand",
+    "test:db": "jest tests/integration/database/database.test.js --verbose --detectOpenHandles --forceExit --runInBand",
+    "test:auth": "jest tests/integration/api/auth.test.js --verbose",
+    "test:foros": "jest tests/integration/api/foros.test.js --verbose",
+    "test:roles": "jest tests/unit/controllers/rolesController.test.js --verbose",
+    "test:ci": "npm run test:unit && npm run test:integration",
+    "test:ci:coverage": "npm run test:coverage && npm run test:integration",
+    "posttest": "npm run test:coverage",
+    "lint": "eslint . --ext .js",
+    "lint:fix": "eslint . --ext .js --fix",
+    "format": "prettier --write \"**/*.js\" \"**/*.json\"",
+    "format:check": "prettier --check \"**/*.js\" \"**/*.json\"",
+    "db:migrate": "node scripts/migrate.js",
+    "db:seed": "node scripts/seed.js",
+    "db:reset": "npm run db:migrate && npm run db:seed",
+    "security:audit": "npm audit",
+    "security:audit:fix": "npm audit fix",
+    "docker:build": "docker build -t foro-academico-backend .",
+    "docker:run": "docker run -p 3000:3000 --env-file .env foro-academico-backend",
+    "docker:test": "docker-compose -f docker-compose.test.yml up --build --abort-on-container-exit"
   },
   "jest": {
     "testEnvironment": "node",
-    "testTimeout": 10000,
+    "testTimeout": 30000,
+    "setupFiles": [
+      "dotenv/config"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/tests/setup/jest.setup.js"
+    ],
     "testMatch": [
       "**/tests/**/*.test.js"
     ],
-    "setupFiles": [
-      "dotenv/config"
-    ]
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/coverage/",
+      "/build/",
+      "/dist/"
+    ],
+    "moduleFileExtensions": [
+      "js",
+      "json"
+    ],
+    "collectCoverageFrom": [
+      "controllers/**/*.js",
+      "routes/**/*.js",
+      "middlewares/**/*.js",
+      "config/**/*.js",
+      "services/**/*.js",
+      "utils/**/*.js",
+      "!**/node_modules/**",
+      "!**/tests/**",
+      "!**/coverage/**",
+      "!**/scripts/**"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 70,
+        "functions": 70,
+        "lines": 70,
+        "statements": 70
+      }
+    },
+    "coveragePathIgnorePatterns": [
+      "/node_modules/",
+      "/tests/",
+      "/coverage/",
+      "/scripts/",
+      "server.js"
+    ],
+    "coverageReporters": [
+      "text",
+      "lcov",
+      "html",
+      "json"
+    ],
+    "coverageDirectory": "coverage",
+    "verbose": true,
+    "detectOpenHandles": true,
+    "forceExit": true,
+    "runInBand": true,
+    "maxWorkers": 1,
+    "globals": {
+      "NODE_ENV": "test"
+    },
+    "moduleNameMapper": {
+      "^@controllers/(.*)$": "<rootDir>/controllers/$1",
+      "^@routes/(.*)$": "<rootDir>/routes/$1",
+      "^@middlewares/(.*)$": "<rootDir>/middlewares/$1",
+      "^@config/(.*)$": "<rootDir>/config/$1",
+      "^@services/(.*)$": "<rootDir>/services/$1",
+      "^@utils/(.*)$": "<rootDir>/utils/$1",
+      "^@tests/(.*)$": "<rootDir>/tests/$1"
+    }
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "foro",
+    "academico",
+    "universidad",
+    "postgresql",
+    "express",
+    "jest",
+    "testing"
+  ],
+  "author": "Equipo de Desarrollo CUCEP",
   "license": "ISC",
-  "description": "",
   "dependencies": {
-    "bcryptjs": "^3.0.2",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "express-list-endpoints": "^7.1.1",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
-    "pg": "^8.16.3"
+    "pg": "^8.16.3",
+    "sqlite3": "^5.1.7",
+    "uuid": "^11.0.3",
+    "winston": "^3.15.0"
   },
   "devDependencies": {
-    "dotenv": "^17.2.3",
+    "@babel/core": "^7.26.9",
+    "@babel/preset-env": "^7.26.9",
+    "babel-jest": "^30.2.0",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-jest": "^28.10.0",
+    "eslint-plugin-node": "^11.1.0",
     "jest": "^30.2.0",
-    "nodemon": "^3.1.10"
+    "nodemon": "^3.1.10",
+    "pg-mem": "^3.0.5",
+    "prettier": "^3.4.2",
+    "supertest": "^7.1.4"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tu-usuario/foro-academico-backend.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tu-usuario/foro-academico-backend/issues"
+  },
+  "homepage": "https://github.com/tu-usuario/foro-academico-backend#readme",
+  "private": true,
+  "prettier": {
+    "semi": true,
+    "singleQuote": true,
+    "trailingComma": "es5",
+    "printWidth": 100,
+    "tabWidth": 2,
+    "useTabs": false,
+    "bracketSpacing": true,
+    "arrowParens": "avoid"
+  },
+  "eslintConfig": {
+    "env": {
+      "node": true,
+      "jest": true,
+      "es2021": true
+    },
+    "extends": [
+      "eslint:recommended",
+      "plugin:node/recommended",
+      "prettier"
+    ],
+    "parserOptions": {
+      "ecmaVersion": "latest",
+      "sourceType": "module"
+    },
+    "rules": {
+      "no-console": "warn",
+      "no-unused-vars": [
+        "error",
+        {
+          "argsIgnorePattern": "next|req|res"
+        }
+      ],
+      "node/exports-style": [
+        "error",
+        "module.exports"
+      ],
+      "node/file-extension-in-import": [
+        "error",
+        "always"
+      ],
+      "node/prefer-global/buffer": [
+        "error",
+        "always"
+      ],
+      "node/prefer-global/console": [
+        "error",
+        "always"
+      ],
+      "node/prefer-global/process": [
+        "error",
+        "always"
+      ],
+      "node/prefer-global/url-search-params": [
+        "error",
+        "always"
+      ],
+      "node/prefer-global/url": [
+        "error",
+        "always"
+      ],
+      "node/prefer-promises/dns": "error",
+      "node/prefer-promises/fs": "error"
+    },
+    "overrides": [
+      {
+        "files": [
+          "tests/**/*.test.js"
+        ],
+        "env": {
+          "jest": true
+        },
+        "rules": {
+          "no-console": "off"
+        }
+      }
+    ]
+  },
+  "babel": {
+    "presets": [
+      [
+        "@babel/preset-env",
+        {
+          "targets": {
+            "node": "current"
+          },
+          "useBuiltIns": "usage",
+          "corejs": 3
+        }
+      ]
+    ]
+  },
+  "jest-junit": {
+    "outputDirectory": "test-results",
+    "outputName": "junit.xml",
+    "suiteName": "Jest Tests",
+    "classNameTemplate": "{classname}",
+    "titleTemplate": "{title}",
+    "ancestorSeparator": " › ",
+    "usePathForSuiteName": true
+  },
+  "nyc": {
+    "extends": "@istanbuljs/nyc-config-babel",
+    "all": true,
+    "include": [
+      "controllers/**/*.js",
+      "routes/**/*.js",
+      "middlewares/**/*.js",
+      "config/**/*.js"
+    ],
+    "exclude": [
+      "node_modules/**",
+      "tests/**",
+      "coverage/**",
+      "**/*.test.js"
+    ],
+    "reporter": [
+      "text",
+      "lcov",
+      "html"
+    ],
+    "check-coverage": true,
+    "branches": 70,
+    "lines": 70,
+    "functions": 70,
+    "statements": 70
   }
 }
